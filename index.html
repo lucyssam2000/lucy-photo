@@ -120,6 +120,20 @@
         border: 2px solid var(--border); background: var(--surface); color: var(--dim);
       }
       .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(255,123,172,0.45); }
+      /* 살짝 뽀샵: 카메라 화면부터 고르기·꾸미기 미리보기까지 같은 밝기.
+         저장 파일은 renderStrip에서 같은 값으로 캔버스에 적용한다. */
+      body[data-beauty="light"] .cam-frame video,
+      body[data-beauty="light"] .thumbs img,
+      body[data-beauty="light"] .pick-btn img,
+      body[data-beauty="light"] .strip-inner img {
+        filter: brightness(1.07) contrast(0.96) saturate(1.10);
+      }
+      body[data-beauty="soft"] .cam-frame video,
+      body[data-beauty="soft"] .thumbs img,
+      body[data-beauty="soft"] .pick-btn img,
+      body[data-beauty="soft"] .strip-inner img {
+        filter: brightness(1.13) contrast(0.92) saturate(1.12) sepia(0.06);
+      }
       .privacy {
         max-width: 28rem; margin: 1.5rem auto 0; background: var(--surface);
         border-radius: 1.5rem; padding: 0.8rem 1rem; font-size: 0.9rem;
@@ -323,6 +337,12 @@
             <button type="button" class="chip display" data-interval="5" aria-pressed="false" aria-label="촬영 간격 5초">5초</button>
             <button type="button" class="chip display" data-interval="8" aria-pressed="false" aria-label="촬영 간격 8초">8초</button>
           </div>
+          <div class="opt-group" role="group" aria-label="살짝 뽀샵">
+            <span class="opt-label display">✨ 살짝 뽀샵</span>
+            <button type="button" class="chip display" data-beauty="off" aria-pressed="false" aria-label="뽀샵 끄기">끄기</button>
+            <button type="button" class="chip display" data-beauty="light" aria-pressed="true" aria-label="뽀샵 살짝">살짝</button>
+            <button type="button" class="chip display" data-beauty="soft" aria-pressed="false" aria-label="뽀샵 뽀얗게">뽀얗게</button>
+          </div>
           <button type="button" class="chip display" id="sound-btn" aria-pressed="true">🔊 소리 안내 켜짐</button>
           <button type="button" class="chip display" id="upload-btn">사진 파일로 올리기 (선생님용)</button>
         </div>
@@ -398,6 +418,14 @@
                 <button type="button" id="sticker-rot-left-btn" aria-label="스티커 왼쪽으로 돌리기">↺</button>
                 <button type="button" id="sticker-rot-right-btn" aria-label="스티커 오른쪽으로 돌리기">↻</button>
                 <button type="button" class="del display" id="sticker-delete-btn" aria-label="고른 스티커 지우기">지우기</button>
+              </div>
+            </div>
+            <div class="theme-switch">
+              <p class="tray-label display">✨ 살짝 뽀샵</p>
+              <div class="opt-group" role="group" aria-label="살짝 뽀샵 바꾸기">
+                <button type="button" class="chip display" data-beauty="off" aria-pressed="false" aria-label="뽀샵 끄기">끄기</button>
+                <button type="button" class="chip display" data-beauty="light" aria-pressed="true" aria-label="뽀샵 살짝">살짝</button>
+                <button type="button" class="chip display" data-beauty="soft" aria-pressed="false" aria-label="뽀샵 뽀얗게">뽀얗게</button>
               </div>
             </div>
             <div class="theme-switch">
@@ -485,6 +513,7 @@
         themeId: "lucy",
         intervalSec: 3,
         soundOn: true,
+        beauty: "light",
         photos: [],
         picked: [],
         stickers: [],
@@ -555,6 +584,58 @@
         } catch (e) { /* 음성 안내는 선택 사항 */ }
       }
 
+      /* ================= 살짝 뽀샵 ================= */
+      var BEAUTY_FILTERS = {
+        off: "none",
+        light: "brightness(1.07) contrast(0.96) saturate(1.10)",
+        soft: "brightness(1.13) contrast(0.92) saturate(1.12) sepia(0.06)"
+      };
+      var BEAUTY_VALUES = {
+        light: { brightness: 1.07, contrast: 0.96, saturate: 1.10, sepia: 0 },
+        soft: { brightness: 1.13, contrast: 0.92, saturate: 1.12, sepia: 0.06 }
+      };
+      function setBeauty(level) {
+        if (!BEAUTY_FILTERS.hasOwnProperty(level)) level = "light";
+        state.beauty = level;
+        document.body.setAttribute("data-beauty", level);
+        document.querySelectorAll("[data-beauty]").forEach(function (btn) {
+          btn.setAttribute("aria-pressed", String(btn.getAttribute("data-beauty") === level));
+        });
+        try { localStorage.setItem("lucyPhotoBeauty", level); } catch (e) {}
+      }
+      /* 캔버스 필터를 지원하지 않는 브라우저(옛 사파리 등)에서도
+         저장 파일이 미리보기와 같은 밝기가 되게 픽셀로 같은 값을 적용 */
+      function applyBeautyPixels(ctx, x, y, w, h) {
+        var v = BEAUTY_VALUES[state.beauty];
+        if (!v) return;
+        var imageData;
+        try { imageData = ctx.getImageData(x, y, w, h); } catch (e) { return; }
+        var d = imageData.data;
+        for (var i = 0; i < d.length; i += 4) {
+          /* CSS filter와 같은 순서: 밝기 → 대비 → 채도 → 세피아 */
+          var r = d[i] * v.brightness, g = d[i + 1] * v.brightness, b = d[i + 2] * v.brightness;
+          r = ((r / 255 - 0.5) * v.contrast + 0.5) * 255;
+          g = ((g / 255 - 0.5) * v.contrast + 0.5) * 255;
+          b = ((b / 255 - 0.5) * v.contrast + 0.5) * 255;
+          var gray = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          r = gray + (r - gray) * v.saturate;
+          g = gray + (g - gray) * v.saturate;
+          b = gray + (b - gray) * v.saturate;
+          if (v.sepia) {
+            var sr = r * 0.393 + g * 0.769 + b * 0.189;
+            var sg = r * 0.349 + g * 0.686 + b * 0.168;
+            var sb = r * 0.272 + g * 0.534 + b * 0.131;
+            r += (sr - r) * v.sepia;
+            g += (sg - g) * v.sepia;
+            b += (sb - b) * v.sepia;
+          }
+          d[i] = clamp(r, 0, 255);
+          d[i + 1] = clamp(g, 0, 255);
+          d[i + 2] = clamp(b, 0, 255);
+        }
+        ctx.putImageData(imageData, x, y);
+      }
+
       /* ================= 사진 자르기 / 네컷 렌더 ================= */
       var STRIP_W = 640, STRIP_H = 1920, PAD = 36, GAP = 24;
       var PHOTO_W = STRIP_W - PAD * 2, PHOTO_H = 400;
@@ -621,10 +702,22 @@
         return Promise.all(photos.map(loadImage)).then(function (images) {
           images.forEach(function (img, i) {
             var y = PAD + i * (PHOTO_H + GAP);
+            var filterSupported = typeof ctx.filter === "string";
+            var source = img;
+            if (!filterSupported && state.beauty !== "off") {
+              /* 둥근 모서리 밖 배경까지 바뀌지 않게 사진만 따로 보정 */
+              var tmp = document.createElement("canvas");
+              tmp.width = PHOTO_W; tmp.height = PHOTO_H;
+              var tmpCtx = tmp.getContext("2d");
+              tmpCtx.drawImage(img, 0, 0, PHOTO_W, PHOTO_H);
+              applyBeautyPixels(tmpCtx, 0, 0, PHOTO_W, PHOTO_H);
+              source = tmp;
+            }
             ctx.save();
             roundRect(ctx, PAD, y, PHOTO_W, PHOTO_H, 18);
             ctx.clip();
-            ctx.drawImage(img, PAD, y, PHOTO_W, PHOTO_H);
+            if (filterSupported && state.beauty !== "off") ctx.filter = BEAUTY_FILTERS[state.beauty];
+            ctx.drawImage(source, PAD, y, PHOTO_W, PHOTO_H);
             ctx.restore();
           });
           var textTop = PAD + 4 * PHOTO_H + 3 * GAP;
@@ -705,6 +798,14 @@
           });
         });
       });
+      document.querySelectorAll("[data-beauty]").forEach(function (btn) {
+        btn.addEventListener("click", function () { setBeauty(btn.getAttribute("data-beauty")); });
+      });
+      (function restoreBeauty() {
+        var saved = null;
+        try { saved = localStorage.getItem("lucyPhotoBeauty"); } catch (e) {}
+        setBeauty(saved || "light");
+      })();
       $("sound-btn").addEventListener("click", function () {
         state.soundOn = !state.soundOn;
         this.setAttribute("aria-pressed", String(state.soundOn));
