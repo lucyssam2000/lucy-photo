@@ -134,6 +134,27 @@
       body[data-beauty="soft"] .strip-inner img {
         filter: brightness(1.13) contrast(0.92) saturate(1.12) sepia(0.06);
       }
+      @media (max-width: 640px) {
+        .header-inner { padding: 0.7rem 0.9rem; }
+        .header-inner .pudding { font-size: 1.8rem; }
+        .header-inner h1 { font-size: 1.5rem; white-space: nowrap; }
+        .header-inner p { font-size: 0.8rem; white-space: nowrap; }
+        .ready { margin-top: 0.9rem; }
+        .ready h2 { font-size: 7.2vw; white-space: nowrap; }
+        .ready .sub { font-size: 3.6vw; line-height: 1.35; word-break: keep-all; }
+        .theme-title { margin-top: 1.1rem; font-size: 1.25rem; white-space: nowrap; }
+        .theme-grid { grid-template-columns: repeat(5, minmax(0,1fr)); gap: 0.35rem; }
+        .theme-btn { padding: 0.55rem 0.1rem 0.5rem; border-radius: 1rem; min-width: 0; }
+        .theme-btn .icon { font-size: 6vw; }
+        .theme-btn .name { font-size: 3.2vw; }
+        .big-btn { margin-top: 1.1rem; padding: 0.85rem 0.5rem; font-size: 6.4vw; white-space: nowrap; }
+        .allow-hint { font-size: 0.85rem; word-break: keep-all; }
+        .ready-options { flex-direction: column; flex-wrap: nowrap; gap: 0.55rem; margin-top: 1rem; }
+        .opt-group { flex-wrap: nowrap; justify-content: center; gap: 0.35rem; width: 100%; }
+        .opt-label { font-size: 4vw; white-space: nowrap; }
+        .chip { padding: 0.4rem 3.2vw; font-size: 4vw; white-space: nowrap; }
+        .steps li { font-size: 0.85rem; padding: 0.3rem 0.6rem; white-space: nowrap; }
+      }
       .privacy {
         max-width: 28rem; margin: 1.5rem auto 0; background: var(--surface);
         border-radius: 1.5rem; padding: 0.8rem 1rem; font-size: 0.9rem;
