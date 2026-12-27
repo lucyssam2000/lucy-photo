@@ -310,6 +310,40 @@
       @media (prefers-reduced-motion: reduce) {
         .floaty, .next-pulse, .count-zoom, .sticker-pop { animation: none; }
       }
+
+      /* 인스타 인앱 브라우저 좁은 너비·큰 글자 설정에서도 안 깨지게 */
+      html,body{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+      *,*::before,*::after{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+      main,.ready,.header-inner{max-width:100%}
+      button,.chip,.opt-label,.theme-btn .name{white-space:nowrap;word-break:keep-all}
+      .theme-grid{grid-template-columns:repeat(5,minmax(0,1fr));width:100%}
+      .theme-btn{min-width:0;overflow:hidden}
+      .opt-group{max-width:100%;min-width:0}
+      .chip{min-width:0;flex:0 1 auto}
+      @media (max-width:640px){
+        main{padding-left:10px;padding-right:10px}
+        .header-inner{padding:10px 12px;gap:8px}
+        .header-inner .pudding{font-size:clamp(24px,7vw,30px)}
+        .header-inner h1{font-size:clamp(24px,7vw,30px);white-space:nowrap}
+        .header-inner p{font-size:clamp(12px,3.5vw,14px);white-space:nowrap}
+        .ready{margin-top:14px}
+        .ready h2{font-size:clamp(24px,7vw,32px);white-space:nowrap;letter-spacing:-.02em}
+        .ready .sub{font-size:clamp(13px,3.8vw,16px);word-break:keep-all}
+        .theme-title{font-size:clamp(18px,5vw,22px);white-space:nowrap;margin-top:18px}
+        .theme-grid{gap:5px}
+        .theme-btn{padding:8px 1px;border-radius:14px}
+        .theme-btn .icon{font-size:clamp(20px,6vw,26px)}
+        .theme-btn .name{font-size:clamp(11px,3.2vw,14px)}
+        .big-btn{font-size:clamp(20px,6vw,27px);padding:14px 8px;white-space:nowrap;max-width:100%}
+        .allow-hint{font-size:clamp(12px,3.5vw,14px);word-break:keep-all}
+        .ready-options{gap:8px;margin-top:14px}
+        .opt-group{gap:5px;flex-wrap:nowrap}
+        .opt-label{font-size:clamp(13px,4vw,16px)}
+        .chip{font-size:clamp(13px,4vw,16px);padding:7px clamp(8px,3vw,14px)}
+        #upload-btn{max-width:100%;font-size:clamp(13px,4vw,16px)}
+        .privacy{font-size:clamp(12px,3.5vw,14px);word-break:keep-all;max-width:100%}
+        .steps{gap:5px}.steps li{font-size:12px;padding:5px 8px;white-space:nowrap}
+      }
     </style>
   </head>
   <body>
