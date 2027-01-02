@@ -759,6 +759,7 @@
       var stream = null;
       var shootToken = 0;
       var cameraId = null; /* 선생님이 고른 카메라를 다음 친구에게도 재사용 */
+      var cameraFacing = ""; /* 지금 켜진 카메라: "front"(앞면) · "back"(뒷면) · ""(모름) */
       var audioCtx = null;
 
       function $(id) { return document.getElementById(id); }
@@ -1221,12 +1222,25 @@
         }
       }
 
+      /* 안드로이드 크롬은 카메라 이름에 "camera2 1, facing front" 같은 영어 원문을 준다.
+         facingMode(우선) 또는 이름에서 앞면·뒷면만 짧게 골라 낸다. */
+      function cameraFacingFrom(text) {
+        text = String(text || "").toLowerCase();
+        if (!text) return "";
+        if (/environment|\brear\b|\bback\b|후면/.test(text)) return "back";
+        if (/\buser\b|\bfront\b|전면/.test(text)) return "front";
+        return "";
+      }
+
       function updateSwitchCamBtn() {
         var btn = $("switch-cam-btn");
         if (state.cameras.length < 2) { btn.hidden = true; return; }
         var label = "";
         state.cameras.forEach(function (c) { if (c.deviceId === cameraId) label = c.label; });
-        btn.textContent = "🔄 다른 카메라로 바꾸기" + (label ? " (지금: " + label + ")" : "");
+        var facing = cameraFacing || cameraFacingFrom(label);
+        if (facing === "front") btn.textContent = "🔄 카메라 바꾸기 (앞면)";
+        else if (facing === "back") btn.textContent = "🔄 카메라 바꾸기 (뒷면)";
+        else btn.textContent = "🔄 다른 카메라로 바꾸기";
         btn.hidden = false;
       }
 
@@ -1249,6 +1263,7 @@
           var track = s.getVideoTracks()[0];
           var settings = track && track.getSettings ? track.getSettings() : {};
           if (settings.deviceId) cameraId = settings.deviceId;
+          cameraFacing = cameraFacingFrom(settings.facingMode) || cameraFacingFrom(track && track.label);
           /* 허용 후에만 카메라 이름이 보인다. 실물화상기면 바꿀 수 있게 목록 표시 */
           if (navigator.mediaDevices.enumerateDevices) {
             navigator.mediaDevices.enumerateDevices().then(function (devices) {
