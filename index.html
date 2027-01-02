@@ -8,6 +8,20 @@
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="data:," />
     <title>추억네컷 카메라</title>
+    <meta name="description" content="여섯 장 찍고 네 장 골라요! 졸업식·종업식·2027 새해·새 학기 시즌 프레임 4종과 자동 스티커 10~12개, 🔀 다시 배치까지." />
+    <link rel="canonical" href="https://lucyssam2000.github.io/lucy-photo/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="추억네컷" />
+    <meta property="og:title" content="📸 추억네컷 업데이트! 졸업식·종업식·2027 새해·새 학기 프레임 추가" />
+    <meta property="og:description" content="여섯 장 찍고 네 장 골라요! 새 시즌 프레임 4종 + 자동 스티커 10~12개 + 🔀 다시 배치 버튼. 기존 프레임은 그대로 유지!" />
+    <meta property="og:url" content="https://lucyssam2000.github.io/lucy-photo/" />
+    <meta property="og:image" content="https://lucyssam2000.github.io/lucy-photo/og-cover.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="📸 추억네컷 업데이트! 졸업식·종업식·2027 새해·새 학기 프레임 추가" />
+    <meta name="twitter:description" content="새 시즌 프레임 4종 + 자동 스티커 10~12개 + 🔀 다시 배치 버튼" />
+    <meta name="twitter:image" content="https://lucyssam2000.github.io/lucy-photo/og-cover.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
@@ -88,14 +102,25 @@
       .theme-title { margin: 2rem 0 0; font-size: 1.5rem; }
       .theme-grid { margin-top: 0.75rem; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.55rem; }
       .theme-btn {
+        position: relative;
         display: flex; flex-direction: column; align-items: center; gap: 0.3rem;
         border-radius: 1.4rem; padding: 0.9rem 0.2rem 0.8rem;
         box-shadow: 0 1px 3px rgba(91,42,63,0.10), inset 0 0 0 1px rgba(0,0,0,0.05);
         transition: transform 0.1s;
       }
+      .theme-btn .new-badge {
+        position: absolute; top: -0.38rem; right: -0.22rem; z-index: 1;
+        background: linear-gradient(to right, #ff4f8b, #ff7bac); color: #fff;
+        font: 700 0.62rem/1 "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; letter-spacing: 0.02em;
+        padding: 0.2rem 0.42rem; border-radius: 999px; border: 1.5px solid #fff;
+        box-shadow: 0 2px 6px rgba(255,79,139,0.45); pointer-events: none;
+      }
+      @media (max-width: 640px) { .theme-btn .new-badge { font-size: 0.52rem; padding: 0.16rem 0.3rem; top: -0.3rem; right: -0.1rem; } }
       .theme-btn .icon { font-size: clamp(1.6rem, 5vw, 2.4rem); line-height: 1.1; }
       .theme-btn .name { font-size: clamp(0.78rem, 2.6vw, 1.1rem); line-height: 1; color: #5b2a3f; white-space: nowrap; }
       .theme-btn[aria-checked="true"] { box-shadow: 0 0 0 4px var(--pink-deep), 0 0 0 7px var(--bg); }
+      .theme-btn .icon img { height: clamp(1.7rem, 5.2vw, 2.5rem); width: auto; display: block; margin: 0 auto; }
+      .theme-switch-row button img { width: 2.15rem; height: auto; display: block; pointer-events: none; }
 
       .big-btn {
         display: block; width: 100%; max-width: 28rem; margin: 2rem auto 0;
@@ -245,10 +270,15 @@
       .strip-caption .cap-icon { position: absolute; top: 50%; transform: translateY(-50%); font-size: 8cqw; line-height: 1; }
       .strip-caption .cap-icon.left { left: 0; }
       .strip-caption .cap-icon.right { right: 0; }
+      .strip-caption .cap-sign { margin: 0.5cqw 0 0; font-size: 3.4cqw; line-height: 1.1; letter-spacing: 0.02em; opacity: 0.75; }
+      #frame-layer { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+      .frame-deco { position: absolute; height: auto; pointer-events: none; display: block; }
+      #sticker-layer { position: absolute; inset: 0; z-index: 2; }
       .placed-sticker {
         position: absolute; line-height: 1; cursor: grab; touch-action: none;
-        transform: translate(-50%, -50%); border-radius: 999px; padding: 0.05em;
+        transform: translate(-50%, -50%);
       }
+      .placed-sticker img { width: 100%; height: auto; display: block; pointer-events: none; -webkit-user-drag: none; }
       .placed-sticker:active { cursor: grabbing; }
       .placed-sticker.selected { outline: 3px dashed var(--sky); outline-offset: 3px; z-index: 2; }
       .sticker-pop { animation: sticker-pop 0.28s ease-out; }
@@ -260,11 +290,12 @@
       @media (min-width: 640px) { .tray { grid-template-columns: repeat(6, 1fr); } }
       .tray-btn {
         height: 3.6rem; border-radius: 1.1rem; border: 2px solid var(--border);
-        background: var(--surface); font-size: 1.9rem; line-height: 1;
+        background: var(--surface); font-size: 1.9rem; line-height: 1; padding: 0.18rem;
         display: flex; align-items: center; justify-content: center;
         box-shadow: 0 1px 3px rgba(91,42,63,0.08); touch-action: none; user-select: none; -webkit-user-select: none;
       }
-      @media (min-width: 640px) { .tray-btn { height: 4rem; font-size: 2.3rem; } }
+      .tray-btn img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+      @media (min-width: 640px) { .tray-btn { height: 3.6rem; font-size: 2.3rem; } }
       .tray-btn:active { transform: scale(0.9); }
       .deco-actions { margin-top: 0.75rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
       .deco-actions button { border-radius: 999px; padding: 0.8rem 0.6rem; font-size: 1.2rem; }
@@ -306,6 +337,13 @@
         position: fixed; z-index: 50; pointer-events: none; font-size: 3.6rem; line-height: 1;
         transform: translate(-50%, -50%); filter: drop-shadow(0 6px 10px rgba(0,0,0,0.3));
       }
+      .drag-ghost img { width: 4.6rem; height: auto; display: block; }
+      .lucy-footer {
+        max-width: 64rem; margin: 0 auto; padding: 0.5rem 1rem 1.4rem; text-align: center;
+        font-size: 0.8rem; line-height: 1.6; color: #b28aa0;
+      }
+      .lucy-footer strong { color: #c76a98; font-weight: 700; letter-spacing: 0.02em; }
+      .lucy-footer p { margin: 0.1rem 0; word-break: keep-all; }
 
       @media (prefers-reduced-motion: reduce) {
         .floaty, .next-pulse, .count-zoom, .sticker-pop { animation: none; }
@@ -317,7 +355,7 @@
       main,.ready,.header-inner{max-width:100%}
       button,.chip,.opt-label,.theme-btn .name{white-space:nowrap;word-break:keep-all}
       .theme-grid{grid-template-columns:repeat(5,minmax(0,1fr));width:100%}
-      .theme-btn{min-width:0;overflow:hidden}
+      .theme-btn{min-width:0}
       .opt-group{max-width:100%;min-width:0}
       .chip{min-width:0;flex:0 1 auto}
       @media (max-width:640px){
@@ -343,6 +381,24 @@
         #upload-btn{max-width:100%;font-size:clamp(13px,4vw,16px)}
         .privacy{font-size:clamp(12px,3.5vw,14px);word-break:keep-all;max-width:100%}
         .steps{gap:5px}.steps li{font-size:12px;padding:5px 8px;white-space:nowrap}
+        /* 꾸미기 화면: 390px에서도 가로 넘침 없이 스트립+스티커판이 나란히 */
+        .decorate .hint{font-size:clamp(11px,3.1vw,14px);padding:0 4px;word-break:keep-all}
+        .decorate-body{gap:8px}
+        .strip-wrap{width:min(300px,44vw,27dvh)}
+        .tray-side{min-width:0;flex:1 1 0}
+        .tray-label{font-size:clamp(12px,3.4vw,15px)}
+        .tray{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+        .tray-btn{height:clamp(2.5rem,11.5vw,3.6rem);border-radius:.8rem;padding:.12rem;min-width:0}
+        .deco-actions{gap:5px}
+        .deco-actions button{font-size:clamp(11px,3.3vw,15px) !important;padding:.62rem .1rem;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:clip}
+        .selected-btns{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+        .selected-btns button{font-size:clamp(11px,3.3vw,15px);padding:.55rem .1rem;min-width:0}
+        .theme-switch-row{gap:5px}
+        .theme-switch-row button{width:2.3rem;height:2.3rem;border-radius:.75rem;font-size:1.15rem}
+        .theme-switch-row button img{width:1.6rem}
+        .selected-panel{padding:.6rem}
+        .selected-panel p{font-size:clamp(12px,3.4vw,15px)}
+        .complete-btn{font-size:clamp(19px,5.6vw,26px)}
       }
     </style>
   </head>
@@ -452,6 +508,7 @@
           <div class="strip-wrap">
             <div class="strip" id="strip" aria-label="네컷 미리보기">
               <div class="strip-inner" id="strip-inner"></div>
+              <div id="frame-layer"></div>
               <div id="sticker-layer"></div>
             </div>
           </div>
@@ -460,7 +517,7 @@
             <div class="tray" id="tray" aria-label="스티커 고르기"></div>
             <div class="deco-actions">
               <button type="button" class="btn-auto display" id="auto-decorate-btn">✨ 자동 꾸미기</button>
-              <button type="button" class="btn-shuffle display" id="shuffle-btn" disabled>🔀 자리 바꾸기</button>
+              <button type="button" class="btn-shuffle display" id="shuffle-btn" disabled>🔀 다시 배치</button>
               <button type="button" class="btn-soft display" id="undo-sticker-btn" disabled>↩️ 하나 지우기</button>
               <button type="button" class="btn-soft display" id="clear-stickers-btn" disabled>다 지우기</button>
             </div>
@@ -508,50 +565,172 @@
       <div class="drag-ghost" id="drag-ghost" hidden aria-hidden="true"></div>
     </main>
 
+    <footer class="lucy-footer">
+      <p><strong>@lucy_ssam_2000</strong> · 수업·가정에서 무료로 사용해 주세요 · 유료 강의·기관 사용은 인스타 DM 문의</p>
+      <p>사진은 이 기기에서만 처리돼요 · 추억네컷</p>
+    </footer>
+
+    <script src="stickers.js"></script>
     <script>
       "use strict";
 
-      /* ================= 데이터: 기존 앱의 파스텔 테마 10개 ================= */
+      /* ================= 데이터: 시즌 프레임 4개(맨 앞) + 기존 테마 10개 그대로 ================= */
       var THEMES = [
+        { id: "grad", name: "졸업식", icon: "🎓", iconKey: "grad-cap", isNew: true, caption: "졸업 축하해 2027",
+          bg: "#FFF8E8", dot: "#F0DCA8", ink: "#1E2B57", sub: "#A07A22", button: "#FCEFCB",
+          stickers: ["grad-cap", "bouquet", "diploma", "diploma2", "gold-bow", "navy-bow", "star-gold", "sparkle-gold",
+                     "sparkles-gold", "laurel", "heart-gold", "crown-gold", "sun-smile", "owl-grad", "confetti-gold", "cream-flower"],
+          frame: [
+            { k: "grad-cap", x: 0.145, y: 0.05, size: 0.26, rot: -10 },
+            { k: "bouquet", x: 0.855, y: 0.055, size: 0.23, rot: 9 },
+            { k: "star-gold", x: 0.5, y: 0.2333, size: 0.06, rot: -8 },
+            { k: "sparkle-gold", x: 0.5, y: 0.4542, size: 0.06, rot: 6 },
+            { k: "star-gold", x: 0.5, y: 0.675, size: 0.06, rot: 10 },
+            { k: "sparkle-gold", x: 0.075, y: 0.935, size: 0.115, rot: -8 },
+            { k: "heart-gold", x: 0.925, y: 0.935, size: 0.115, rot: 8 }
+          ] },
+        { id: "term", name: "종업식", icon: "✨", iconKey: "star-wand", isNew: true, caption: "1년 동안 수고했어!",
+          bg: "#F4EEFF", dot: "#DDD0FA", ink: "#4A3585", sub: "#7C65B8", button: "#EDE6FF",
+          stickers: ["star-pastel", "rainbow-pastel", "star-wand", "confetti-popper", "bow-pink-pastel", "bow-lilac", "sparkles-pastel", "heart-pastel",
+                     "sun-happy", "balloons", "paper-plane", "medal", "camera-cute", "cloud-smile", "gift-lilac", "shooting-star-pastel"],
+          frame: [
+            { k: "star-wand", x: 0.145, y: 0.05, size: 0.25, rot: -10 },
+            { k: "confetti-popper", x: 0.855, y: 0.055, size: 0.22, rot: 9 },
+            { k: "star-pastel", x: 0.5, y: 0.2333, size: 0.065, rot: -8 },
+            { k: "heart-pastel", x: 0.5, y: 0.4542, size: 0.06, rot: 6 },
+            { k: "star-pastel", x: 0.5, y: 0.675, size: 0.065, rot: 10 },
+            { k: "shooting-star-pastel", x: 0.085, y: 0.935, size: 0.125, rot: -8 },
+            { k: "heart-pastel", x: 0.925, y: 0.935, size: 0.105, rot: 8 }
+          ] },
+        { id: "newyear", name: "2027 새해", icon: "🧧", iconKey: "bokjumeoni", isNew: true, caption: "새해 복 많이!",
+          bg: "#FFF1E0", dot: "#F6D2A8", ink: "#8A1F1F", sub: "#B8632E", button: "#FFE6D2",
+          stickers: ["bokjumeoni", "pouches-red", "lucky-bag", "gold-coin", "tassel-knot", "knot-red", "lantern", "plum-branch",
+                     "bow-red-ny", "sparkle-star", "star-gold-ny", "heart-red", "crown-ny", "firework", "cream-flower-ny", "bells-gold"],
+          frame: [
+            { k: "bokjumeoni", x: 0.145, y: 0.05, size: 0.25, rot: -8 },
+            { k: "lantern", x: 0.86, y: 0.058, size: 0.20, rot: 6 },
+            { k: "sparkle-star", x: 0.5, y: 0.2333, size: 0.06, rot: -8 },
+            { k: "cream-flower-ny", x: 0.5, y: 0.4542, size: 0.06, rot: 6 },
+            { k: "sparkle-star", x: 0.5, y: 0.675, size: 0.06, rot: 10 },
+            { k: "plum-branch", x: 0.08, y: 0.935, size: 0.135, rot: -8 },
+            { k: "bells-gold", x: 0.92, y: 0.935, size: 0.115, rot: 8 }
+          ] },
+        { id: "spring", name: "새 학기", icon: "🌸", iconKey: "cherry-blossom", isNew: true, caption: "새로운 시작!",
+          bg: "#EAF6FF", dot: "#FBD3E4", ink: "#C2457A", sub: "#5E8FBF", button: "#FFE4EF",
+          stickers: ["cherry-blossom", "cherry-branch", "petal", "sprout", "tulip", "butterfly", "rainbow-spring", "bow-pink-spring",
+                     "sun-spring", "cloud-spring", "smiley-flower", "pencil", "notebook", "heart-spring", "star-spring", "chick-spring"],
+          frame: [
+            { k: "cherry-blossom", x: 0.145, y: 0.05, size: 0.25, rot: -8 },
+            { k: "butterfly", x: 0.86, y: 0.058, size: 0.21, rot: 10 },
+            { k: "petal", x: 0.5, y: 0.2333, size: 0.065, rot: -14 },
+            { k: "cloud-spring", x: 0.5, y: 0.4542, size: 0.065, rot: 0 },
+            { k: "petal", x: 0.5, y: 0.675, size: 0.06, rot: 16 },
+            { k: "sprout", x: 0.08, y: 0.935, size: 0.115, rot: -6 },
+            { k: "cherry-branch", x: 0.925, y: 0.935, size: 0.125, rot: 8 }
+          ] },
+        /* ---- 기존 테마 10개: id·이름·색·아이콘 그대로 유지, 스티커만 그림 스티커로 ---- */
         { id: "christmas", name: "크리스마스", icon: "🎄", bg: "#DFF3E4", dot: "#A8DDB5", ink: "#14532D", sub: "#2F7A52", button: "#FFE0E0",
-          stickers: ["🎄", "🎅", "⭐", "🔔", "🎁", "❄️", "🦌", "🍬"] },
+          stickers: ["trees", "santa", "star-cookie", "bell", "gift-red", "snowflake-crystal", "antlers", "candy-cane"] },
         { id: "winter", name: "겨울파티", icon: "❄️", bg: "#DFF2FF", dot: "#A9D8F5", ink: "#17456B", sub: "#3E739E", button: "#E0F2FF",
-          stickers: ["❄️", "⛄", "🧣", "☃️", "💙", "⭐", "🧤", "🌨️"] },
+          stickers: ["snowflake-a", "snowman-plain", "scarf-blue", "snowman-redhat", "earmuffs-blue", "star-gold", "mittens-blue", "cloud"] },
         { id: "rabbit", name: "토끼", icon: "🐰", bg: "#FFEAF4", dot: "#FFC4DD", ink: "#7A2348", sub: "#B0527E", button: "#FFEAF4",
-          stickers: ["🐰", "🥕", "🌸", "💗", "🎀", "🍓", "🌷", "🦋"] },
+          stickers: ["rabbit-white", "bunny-ears", "cherry-blossom", "heart-pink", "bow-pink", "cherries", "tulip", "butterfly"] },
         { id: "lucy", name: "루시플레이", icon: "🍮", bg: "#FFF0B8", dot: "#FFD970", ink: "#6B5510", sub: "#9A7B1E", button: "#FFF3C4",
-          stickers: ["🍮", "⭐", "💛", "🌈", "🎈", "🍦", "🐥", "🌟"] },
+          stickers: ["macaron", "star-gold", "heart-gold", "rainbow-pastel", "balloons", "cupcake", "chick", "sparkle"] },
         { id: "birthday", name: "생일", icon: "🎂", bg: "#FFE8D6", dot: "#FFC79A", ink: "#7A3E14", sub: "#B06A2F", button: "#FFE8D6",
-          stickers: ["🎂", "🎉", "🎈", "🎁", "🕯️", "🍰", "🥳", "🎊"] },
+          stickers: ["cake", "confetti-popper", "balloons", "gift-lilac", "macaron", "cupcake3", "sun-happy", "confetti-gold"] },
         { id: "graduation", name: "수료", icon: "🎓", bg: "#E6E0FF", dot: "#BFAEFF", ink: "#3E2470", sub: "#6A4BA8", button: "#EAE4FF",
-          stickers: ["🎓", "🏆", "⭐", "📚", "✏️", "🌟", "💐", "👏"] },
+          stickers: ["grad-cap", "medal", "star-gold", "notebook", "pencil", "sparkle", "bouquet", "laurel"] },
         { id: "animals", name: "동물친구", icon: "🐹", bg: "#FFF6E0", dot: "#FFE1A8", ink: "#6B4E12", sub: "#9A7B2E", button: "#FFF6E0",
-          stickers: ["🐹", "🐰", "🐱", "💛", "⭐", "🍡", "🌸", "💗"] },
+          stickers: ["hamster", "rabbit-white", "cat", "heart-gold", "star-cookie", "macaron", "cherry-blossom", "heart-pastel"] },
         { id: "pink-ribbon", name: "핑크리본", icon: "🎀", bg: "#FFD6E8", dot: "#FF9FC6", ink: "#8A1F4D", sub: "#B0527E", button: "#FFD6E8",
-          stickers: ["🎀", "🍎", "💗", "🌸", "⭐", "🍓", "🧁", "💖"] },
+          stickers: ["bow-pink", "cherries", "heart-pink", "cherry-blossom", "star-spring", "cupcake", "heart-wings", "bow-pink-spring"] },
         { id: "crayon", name: "크레용", icon: "🖍️", bg: "#FFE9A8", dot: "#FFC93C", ink: "#7A4A00", sub: "#A86E14", button: "#FFEDB8",
-          stickers: ["🖍️", "⭐", "🍫", "🐶", "💛", "🌈", "⚽", "🍮"] },
+          stickers: ["pencil", "star-cookie", "gingerbread", "chick", "heart-gold", "rainbow-pastel", "sun-smile", "macaron"] },
         { id: "jewel-crown", name: "보석왕관", icon: "👑", bg: "#F3D9FF", dot: "#D8A6F5", ink: "#5B2470", sub: "#8A4BA8", button: "#F3D9FF",
-          stickers: ["👑", "💖", "⭐", "🪄", "🌈", "🦄", "💎", "🎀"] }
+          stickers: ["crown-ny", "heart-spring", "star-gold", "star-wand", "rainbow-pastel", "sparkles-gold", "sparkle", "bow-lilac"] }
       ];
-      var GENERAL_STICKERS = [
-        "⭐", "❤️", "🌈", "🦄", "🍓", "🍦", "🎈", "🐰",
-        "🐶", "🐱", "🌸", "🍀", "⚽", "🎀", "👑", "🕶️",
-        "🍕", "🚀", "🎵", "💖", "🌟", "🦋", "🍩", "🐼"
+
+      /* ================= 스티커 도감: 그림 스티커 164개 (이모지 글꼴 깨짐 없음) ================= */
+      /* [키, stickers.js 인덱스, 한국어 이름] — 0~99 기존 겨울·보편 스티커, 100~163 새 시즌 스티커 */
+      var STICKER_DEFS = [
+        ["snowman-redhat", 0, "빨간 모자 눈사람"], ["snowman-blue", 1, "파란 눈사람"], ["snowman-heart", 2, "하트 눈사람"], ["penguin-heart", 3, "펭귄 하트"],
+        ["penguin-star", 4, "펭귄 별"], ["penguin-bluehat", 5, "펭귄 파란 모자"], ["bunny-snow", 6, "눈토끼"], ["girl-bear-hood", 7, "곰 후드 친구"],
+        ["girl-yellow-hood", 8, "노란 후드 친구"], ["girl-pink-hood", 9, "분홍 후드 친구"], ["girl-green-hat", 10, "초록 모자 친구"], ["santa-hat", 11, "산타 모자"],
+        ["antlers", 12, "사슴 뿔"], ["bunny-ears", 13, "토끼 귀"], ["bear-ears", 14, "곰 귀"], ["cat-ears", 15, "고양이 귀"],
+        ["earmuffs-pink", 16, "분홍 귀마개"], ["earmuffs-blue", 17, "파랑 귀마개"], ["heart-glasses", 18, "하트 안경"], ["star-glasses", 19, "별 안경"],
+        ["scarf-red", 20, "빨간 목도리"], ["scarf-cream", 21, "크림 목도리"], ["scarf-blue", 22, "파랑 목도리"], ["scarf-pink", 23, "분홍 목도리"],
+        ["mittens-red", 24, "빨간 벙어리장갑"], ["mittens-blue", 25, "파랑 벙어리장갑"], ["mittens-yellow", 26, "노랑 벙어리장갑"], ["earmuffs-white", 27, "하얀 귀마개"],
+        ["bow-pink", 28, "분홍 리본"], ["bow-blue", 29, "파랑 리본"], ["bow-cream", 30, "크림 리본"], ["mug-pink", 31, "분홍 코코아"],
+        ["mug-brown", 32, "코코아 컵"], ["mug-white", 33, "하얀 코코아"], ["gingerbread", 34, "진저브레드"], ["star-cookie", 35, "별 쿠키"],
+        ["snowflake-crystal", 36, "눈꽃"], ["heart-pink", 37, "분홍 하트"], ["cupcake", 38, "컵케이크"], ["cake", 39, "딸기 케이크"],
+        ["macaron", 40, "마카롱"], ["gift-red", 41, "빨간 선물"], ["gift-teal", 42, "민트 선물"], ["gift-pink", 43, "분홍 선물"],
+        ["gift-blue", 44, "파랑 선물"], ["sock-red", 45, "빨간 양말"], ["sock-green", 46, "초록 양말"], ["sock-cream", 47, "크림 양말"],
+        ["snowman-plain", 48, "눈사람"], ["sparkle", 49, "반짝이"], ["hearts-two", 50, "하트 두 개"], ["shooting-star", 51, "별똥별"],
+        ["trees", 52, "크리스마스 트리"], ["cabin", 53, "오두막"], ["fence", 54, "울타리"], ["cloud", 55, "구름"],
+        ["igloo", 56, "이글루"], ["icicles", 57, "고드름"], ["snowflake-a", 58, "눈송이"], ["snowflake-b", 59, "눈꽃송이"],
+        ["heart-cloud", 60, "하트 구름"], ["bunny-cloud", 61, "토끼 구름"], ["bear-santa", 62, "산타 곰"], ["rabbit-white", 63, "하얀 토끼"],
+        ["cat", 64, "고양이"], ["hamster", 65, "햄스터"], ["chick", 66, "병아리"], ["panda", 67, "판다"],
+        ["penguin", 68, "펭귄"], ["sheep", 69, "양"], ["fox", 70, "여우"], ["santa-hat2", 71, "산타 모자"],
+        ["antlers2", 72, "사슴 뿔"], ["scarf-plaid", 73, "체크 목도리"], ["mitten-snow", 74, "눈꽃 장갑"], ["beanie-purple", 75, "보라 비니"],
+        ["bow-red", 76, "빨간 리본"], ["bow-pink2", 77, "분홍 리본"], ["bow-blue2", 78, "파랑 리본"], ["gift-pink2", 79, "분홍 선물 상자"],
+        ["lucky-pouch", 80, "복주머니"], ["holly", 81, "호랑가시"], ["bell", 82, "방울"], ["wreath", 83, "리스"],
+        ["candy-cane", 84, "사탕 지팡이"], ["cupcake2", 85, "컵케이크"], ["cupcake3", 86, "컵케이크"], ["cupcake4", 87, "컵케이크"],
+        ["cherries", 88, "체리"], ["heart-glasses2", 89, "하트 안경"], ["star-glasses2", 90, "별 안경"], ["party-hat", 91, "파티 고깔"],
+        ["daisy", 92, "데이지"], ["shooting-star2", 93, "별똥별"], ["heart-wings", 94, "날개 하트"], ["antlers3", 95, "사슴 뿔"],
+        ["santa-hat3", 96, "산타 모자"], ["snowman2", 97, "눈사람"], ["santa", 98, "산타"], ["gingerbread2", 99, "진저브레드"],
+        ["grad-cap", 100, "졸업 모자"], ["bouquet", 101, "꽃다발"], ["diploma", 102, "졸업장"], ["gold-bow", 103, "금색 리본"],
+        ["star-gold", 104, "금별"], ["sparkle-gold", 105, "금빛 반짝이"], ["laurel", 106, "월계관"], ["heart-gold", 107, "금하트"],
+        ["confetti-gold", 108, "금빛 색종이"], ["navy-bow", 109, "남색 리본"], ["cream-flower", 110, "크림 꽃"], ["crown-gold", 111, "황금 왕관"],
+        ["sun-smile", 112, "웃는 해님"], ["diploma2", 113, "두루마리 졸업장"], ["sparkles-gold", 114, "금빛 반짝이"], ["owl-grad", 115, "졸업 부엉이"],
+        ["star-pastel", 116, "파스텔 별"], ["rainbow-pastel", 117, "파스텔 무지개"], ["star-wand", 118, "별 요술봉"], ["confetti-popper", 119, "색종이 폭죽"],
+        ["bow-pink-pastel", 120, "분홍 리본"], ["bow-lilac", 121, "라일락 리본"], ["sparkles-pastel", 122, "파스텔 반짝이"], ["heart-pastel", 123, "파스텔 하트"],
+        ["sun-happy", 124, "방긋 해님"], ["balloons", 125, "풍선 다발"], ["paper-plane", 126, "종이비행기"], ["medal", 127, "금메달"],
+        ["camera-cute", 128, "카메라"], ["cloud-smile", 129, "웃는 구름"], ["gift-lilac", 130, "라일락 선물"], ["shooting-star-pastel", 131, "파스텔 별똥별"],
+        ["bokjumeoni", 132, "복주머니"], ["tassel-knot", 133, "금색 노리개"], ["gold-coin", 134, "엽전"], ["pouches-red", 135, "빨간 복주머니"],
+        ["bow-red-ny", 136, "빨간 리본"], ["sparkle-star", 137, "반짝 별"], ["plum-branch", 138, "매화 가지"], ["lantern", 139, "홍등"],
+        ["star-gold-ny", 140, "황금 별"], ["heart-red", 141, "빨간 하트"], ["knot-red", 142, "복 매듭"], ["crown-ny", 143, "황금 왕관"],
+        ["lucky-bag", 144, "행운 주머니"], ["firework", 145, "불꽃"], ["cream-flower-ny", 146, "크림 매화"], ["bells-gold", 147, "금방울"],
+        ["cherry-blossom", 148, "벚꽃"], ["cherry-branch", 149, "벚꽃 가지"], ["petal", 150, "벚꽃잎"], ["sprout", 151, "새싹"],
+        ["tulip", 152, "튤립"], ["butterfly", 153, "나비"], ["rainbow-spring", 154, "봄 무지개"], ["bow-pink-spring", 155, "분홍 리본"],
+        ["sun-spring", 156, "봄 해님"], ["cloud-spring", 157, "봄 구름"], ["smiley-flower", 158, "웃는 꽃"], ["pencil", 159, "연필"],
+        ["notebook", 160, "공책"], ["heart-spring", 161, "분홍 하트"], ["star-spring", 162, "봄 별"], ["chick-spring", 163, "병아리"]
       ];
-      /* 얼굴(가운데)을 피하는 프레임 가장자리·사진 모서리 자리 */
-      var SLOTS = [
-        { x: 0.10, y: 0.045 }, { x: 0.90, y: 0.045 },
-        { x: 0.07, y: 0.16 }, { x: 0.93, y: 0.24 },
-        { x: 0.93, y: 0.13 }, { x: 0.07, y: 0.27 },
-        { x: 0.07, y: 0.38 }, { x: 0.93, y: 0.46 },
-        { x: 0.93, y: 0.35 }, { x: 0.07, y: 0.49 },
-        { x: 0.07, y: 0.60 }, { x: 0.93, y: 0.68 },
-        { x: 0.93, y: 0.57 }, { x: 0.07, y: 0.71 },
-        { x: 0.10, y: 0.82 }, { x: 0.90, y: 0.82 },
-        { x: 0.50, y: 0.035 }, { x: 0.50, y: 0.885 },
-        { x: 0.16, y: 0.93 }, { x: 0.84, y: 0.93 }
+      var STICKER_SRC = {};
+      var STICKER_LABEL = {};
+      (function buildStickerCatalog() {
+        var lib = window.LUCY_STICKERS || [];
+        STICKER_DEFS.forEach(function (d) {
+          var url = lib[d[1]];
+          if (!url) return;
+          STICKER_SRC[d[0]] = url;
+          STICKER_LABEL[d[0]] = d[2];
+        });
+      })();
+      function stickerLabel(key) { return STICKER_LABEL[key] || "그림"; }
+
+      /* 어떤 테마에서도 고를 수 있는 보편 그림 스티커 */
+      var GENERAL_KEYS = [
+        "heart-pink", "heart-pastel", "heart-gold", "star-gold", "star-pastel", "sparkle", "sparkle-gold", "bow-pink", "bow-lilac",
+        "rainbow-pastel", "cloud-smile", "butterfly", "cherry-blossom", "daisy", "chick", "cat", "panda", "rabbit-white", "fox",
+        "lucky-pouch", "crown-gold", "shooting-star", "heart-wings", "balloons", "gift-pink", "cupcake", "macaron", "sun-smile"
       ];
+
+      /* 얼굴(가운데)을 피하는 사진 모서리 자리 — 자동 꾸미기는 이 자리들에만 10~12개를 고르게 배치한다 */
+      var PHOTO_CORNER_SLOTS = [
+        /* 1번 사진: 위 두 모서리는 새 시즌 프레임 장식 몫이라 아래 두 모서리만 */
+        [ { x: 0.10, y: 0.195 }, { x: 0.90, y: 0.195 } ],
+        [ { x: 0.10, y: 0.268 }, { x: 0.90, y: 0.268 }, { x: 0.10, y: 0.418 }, { x: 0.90, y: 0.418 } ],
+        [ { x: 0.10, y: 0.490 }, { x: 0.90, y: 0.490 }, { x: 0.10, y: 0.640 }, { x: 0.90, y: 0.640 } ],
+        [ { x: 0.10, y: 0.712 }, { x: 0.90, y: 0.712 }, { x: 0.10, y: 0.860 }, { x: 0.90, y: 0.860 } ]
+      ];
+      /* 자동 배치 자리를 다 쓴 뒤(수동으로 더 붙였을 때) 쓰는 예비 자리 */
+      var EXTRA_SLOTS = [
+        { x: 0.10, y: 0.335 }, { x: 0.90, y: 0.335 }, { x: 0.10, y: 0.560 }, { x: 0.90, y: 0.560 },
+        { x: 0.10, y: 0.780 }, { x: 0.90, y: 0.780 }, { x: 0.30, y: 0.048 }, { x: 0.70, y: 0.048 }
+      ];
+      /* 사진 위 아무 곳에나 붙이는 수동 스티커 폴백 자리 */
+      var SLOTS = PHOTO_CORNER_SLOTS[1].concat(PHOTO_CORNER_SLOTS[2], PHOTO_CORNER_SLOTS[3]);
       var POSES = [
         { text: "웃어요! 😄", say: "웃어요" },
         { text: "브이! ✌️", say: "브이" },
@@ -564,7 +743,7 @@
       /* ================= 상태 ================= */
       var state = {
         step: "ready",
-        themeId: "lucy",
+        themeId: "grad",
         intervalSec: 3,
         soundOn: true,
         beauty: "light",
@@ -585,7 +764,8 @@
       function $(id) { return document.getElementById(id); }
       function theme() {
         for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === state.themeId) return THEMES[i];
-        return THEMES[3];
+        for (var j = 0; j < THEMES.length; j++) if (THEMES[j].id === "lucy") return THEMES[j];
+        return THEMES[0];
       }
       function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
       function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -739,6 +919,17 @@
         ctx.arcTo(x, y, x + w, y, r);
         ctx.closePath();
       }
+      function drawStickerOn(ctx, s, img) {
+        var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+        if (!iw || !ih) return;
+        var w = s.size * STRIP_W;
+        var h = (w * ih) / iw;
+        ctx.save();
+        ctx.translate(s.x * STRIP_W, s.y * STRIP_H);
+        ctx.rotate(((s.rot || 0) * Math.PI) / 180);
+        ctx.drawImage(img, -w / 2, -h / 2, w, h);
+        ctx.restore();
+      }
       function renderStrip(photos, th, stickers) {
         var canvas = document.createElement("canvas");
         canvas.width = STRIP_W; canvas.height = STRIP_H;
@@ -753,7 +944,16 @@
             ctx.beginPath(); ctx.arc(cx, cy, 11, 0, Math.PI * 2); ctx.fill();
           }
         }
-        return Promise.all(photos.map(loadImage)).then(function (images) {
+        var frameDeco = th.frame || [];
+        var stickerLoads = (stickers || []).map(function (s) {
+          return loadImage(s.src).catch(function () { return null; });
+        });
+        var decoLoads = frameDeco.map(function (f) {
+          var src = STICKER_SRC[f.k];
+          return src ? loadImage(src).catch(function () { return null; }) : Promise.resolve(null);
+        });
+        return Promise.all([Promise.all(photos.map(loadImage)), Promise.all(stickerLoads), Promise.all(decoLoads)]).then(function (res) {
+          var images = res[0], stickerImgs = res[1], decoImgs = res[2];
           images.forEach(function (img, i) {
             var y = PAD + i * (PHOTO_H + GAP);
             var filterSupported = typeof ctx.filter === "string";
@@ -775,27 +975,39 @@
             ctx.restore();
           });
           var textTop = PAD + 4 * PHOTO_H + 3 * GAP;
+          var jua = 'Jua, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
           ctx.textAlign = "center";
           ctx.fillStyle = th.ink;
-          ctx.font = '54px Jua, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
-          ctx.fillText("추 억 네 컷", STRIP_W / 2, textTop + 78);
+          var capText = th.caption || "추 억 네 컷";
+          var capSize = th.caption ? 50 : 54;
+          ctx.font = capSize + "px " + jua;
+          if (th.caption) {
+            var tw = ctx.measureText(capText).width;
+            if (tw > 430) ctx.font = Math.max(30, Math.floor((capSize * 430) / tw)) + "px " + jua;
+          }
+          ctx.fillText(capText, STRIP_W / 2, textTop + 78);
           ctx.fillStyle = th.sub;
-          ctx.font = '34px Jua, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+          ctx.font = '34px ' + jua;
           ctx.fillText(todayLabel(), STRIP_W / 2, textTop + 138);
-          ctx.font = '52px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-          ctx.textBaseline = "middle";
-          ctx.fillText(th.icon, 58, textTop + 66);
-          ctx.fillText(th.icon, STRIP_W - 58, textTop + 66);
-          ctx.textBaseline = "alphabetic";
-          stickers.forEach(function (s) {
-            ctx.save();
-            ctx.translate(s.x * STRIP_W, s.y * STRIP_H);
-            ctx.rotate((s.rot * Math.PI) / 180);
-            ctx.font = (s.size * STRIP_W) + 'px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-            ctx.textAlign = "center";
+          ctx.font = '21px "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+          ctx.globalAlpha = 0.72;
+          ctx.fillText("@lucy_ssam_2000", STRIP_W / 2, textTop + 180);
+          ctx.globalAlpha = 1;
+          if (!th.caption) {
+            ctx.fillStyle = th.ink;
+            ctx.font = '52px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
             ctx.textBaseline = "middle";
-            ctx.fillText(s.emoji, 0, 0);
-            ctx.restore();
+            ctx.fillText(th.icon, 58, textTop + 66);
+            ctx.fillText(th.icon, STRIP_W - 58, textTop + 66);
+            ctx.textBaseline = "alphabetic";
+          }
+          /* 새 시즌 프레임 장식 (모서리·사이·문구 옆) */
+          frameDeco.forEach(function (f, i) {
+            if (decoImgs[i]) drawStickerOn(ctx, f, decoImgs[i]);
+          });
+          /* 사용자가 붙인 스티커는 맨 위에 */
+          (stickers || []).forEach(function (s, i) {
+            if (stickerImgs[i]) drawStickerOn(ctx, s, stickerImgs[i]);
           });
           return canvas.toDataURL("image/jpeg", 0.92);
         });
@@ -810,12 +1022,28 @@
           btn.type = "button";
           btn.className = "theme-btn";
           btn.setAttribute("role", "radio");
+          btn.setAttribute("data-theme", t.id);
           btn.setAttribute("aria-checked", String(t.id === state.themeId));
-          btn.setAttribute("aria-label", t.name + " 테마");
+          btn.setAttribute("aria-label", t.name + " 테마" + (t.isNew ? " (새 프레임)" : ""));
           btn.style.backgroundColor = t.button;
           btn.innerHTML = '<span class="icon" aria-hidden="true"></span><span class="name display"></span>';
-          btn.children[0].textContent = t.icon;
+          if (t.iconKey && STICKER_SRC[t.iconKey]) {
+            var ic = document.createElement("img");
+            ic.src = STICKER_SRC[t.iconKey];
+            ic.alt = "";
+            ic.draggable = false;
+            btn.children[0].appendChild(ic);
+          } else {
+            btn.children[0].textContent = t.icon;
+          }
           btn.children[1].textContent = t.name;
+          if (t.isNew) {
+            var badge = document.createElement("span");
+            badge.className = "new-badge";
+            badge.textContent = "NEW";
+            badge.setAttribute("aria-hidden", "true");
+            btn.appendChild(badge);
+          }
           btn.addEventListener("click", function () { setTheme(t.id); });
           grid.appendChild(btn);
         });
@@ -830,8 +1058,17 @@
           btn.setAttribute("aria-checked", String(t.id === state.themeId));
           btn.setAttribute("aria-label", t.name + " 테마로 바꾸기");
           btn.title = t.name;
+          btn.setAttribute("data-theme", t.id);
           btn.style.backgroundColor = t.button;
-          btn.textContent = t.icon;
+          if (t.iconKey && STICKER_SRC[t.iconKey]) {
+            var ic = document.createElement("img");
+            ic.src = STICKER_SRC[t.iconKey];
+            ic.alt = "";
+            ic.draggable = false;
+            btn.appendChild(ic);
+          } else {
+            btn.textContent = t.icon;
+          }
           btn.addEventListener("click", function () { setTheme(t.id); });
           row.appendChild(btn);
         });
@@ -1262,14 +1499,36 @@
           '<span class="cap-icon left" aria-hidden="true"></span>' +
           '<p class="cap-title display"></p>' +
           '<p class="cap-date display"></p>' +
+          '<p class="cap-sign display"></p>' +
           '<span class="cap-icon right" aria-hidden="true"></span>';
-        caption.children[0].textContent = th.icon;
-        caption.children[1].textContent = "추 억 네 컷";
+        caption.children[0].textContent = th.caption ? "" : th.icon;
+        caption.children[1].textContent = th.caption || "추 억 네 컷";
         caption.children[1].style.color = th.ink;
+        if (th.caption) caption.children[1].style.fontSize = "6.8cqw";
         caption.children[2].textContent = todayLabel();
         caption.children[2].style.color = th.sub;
-        caption.children[3].textContent = th.icon;
+        caption.children[3].textContent = "@lucy_ssam_2000";
+        caption.children[3].style.color = th.sub;
+        caption.children[4].textContent = th.caption ? "" : th.icon;
         inner.appendChild(caption);
+
+        /* 새 시즌 프레임 장식 레이어 */
+        var fl = $("frame-layer");
+        fl.innerHTML = "";
+        (th.frame || []).forEach(function (f) {
+          var src = STICKER_SRC[f.k];
+          if (!src) return;
+          var img = document.createElement("img");
+          img.className = "frame-deco";
+          img.src = src;
+          img.alt = "";
+          img.draggable = false;
+          img.style.left = (f.x * 100) + "%";
+          img.style.top = (f.y * 100) + "%";
+          img.style.width = (f.size * 100) + "cqw";
+          img.style.transform = "translate(-50%, -50%) rotate(" + (f.rot || 0) + "deg)";
+          fl.appendChild(img);
+        });
 
         renderStickerLayer();
       }
@@ -1278,7 +1537,7 @@
       function stickerStyle(el, s) {
         el.style.left = (s.x * 100) + "%";
         el.style.top = (s.y * 100) + "%";
-        el.style.fontSize = (s.size * 100) + "cqw";
+        el.style.width = (s.size * 100) + "cqw";
         el.style.transform = "translate(-50%, -50%) rotate(" + s.rot + "deg)";
         el.classList.toggle("selected", state.selectedId === s.id);
       }
@@ -1290,8 +1549,13 @@
           var el = document.createElement("div");
           el.className = "placed-sticker";
           el.setAttribute("role", "button");
-          el.setAttribute("aria-label", s.emoji + " 스티커 옮기기");
-          el.textContent = s.emoji;
+          el.setAttribute("data-key", s.key);
+          el.setAttribute("aria-label", stickerLabel(s.key) + " 스티커 옮기기");
+          var img = document.createElement("img");
+          img.src = s.src;
+          img.alt = "";
+          img.draggable = false;
+          el.appendChild(img);
           stickerStyle(el, s);
           attachStickerGesture(el, s);
           layer.appendChild(el);
@@ -1316,28 +1580,137 @@
       function updateSelectedPanel() {
         var s = selectedSticker();
         $("selected-panel").hidden = !s;
-        if (s) $("selected-label").textContent = s.emoji + " 스티커를 골랐어요";
+        if (s) $("selected-label").textContent = stickerLabel(s.key) + " 스티커를 골랐어요";
       }
       function updateDecoButtons() {
         var has = state.stickers.length > 0;
         $("shuffle-btn").disabled = !has;
         $("undo-sticker-btn").disabled = !has;
         $("clear-stickers-btn").disabled = !has;
+        if (state.step !== "decorate") {
+          /* 완성 화면으로 넘어가도 버튼 상태만 맞춰 둔다 */
+        }
         updateSelectedPanel();
       }
 
+      /* ================= 자동 배치(10~12개)와 다시 배치 ================= */
+      function shuffleArr(a) {
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      /* 사진 4칸에 [2,3,3,2]=10개부터 시작해 11·12개면 한 장씩 더 고르게 나눠 준다.
+         얼굴이 있는 가운데는 비우고 사진 모서리만 쓴다. */
+      function autoSlots(count) {
+        var per = [2, 3, 3, 2];
+        var order = [1, 2, 3];
+        var rot = Math.floor(Math.random() * 3);
+        for (var e = 0; e < Math.max(0, count - 10); e++) {
+          var pi = order[(rot + e) % 3];
+          if (per[pi] < PHOTO_CORNER_SLOTS[pi].length) per[pi]++;
+        }
+        var out = [];
+        for (var p = 0; p < 4; p++) {
+          var corners = shuffleArr(PHOTO_CORNER_SLOTS[p].slice()).slice(0, Math.min(per[p], PHOTO_CORNER_SLOTS[p].length));
+          out = out.concat(corners);
+        }
+        var extra = shuffleArr(EXTRA_SLOTS.slice());
+        var ei = 0;
+        while (out.length < count && extra.length) {
+          out.push(extra[ei % extra.length]);
+          ei++;
+          if (ei >= extra.length) break;
+        }
+        return shuffleArr(out).slice(0, count);
+      }
+      function randomStickerSize() { return 0.145 + Math.random() * 0.045; }
+      function randomStickerRot() { return Math.round((Math.random() - 0.5) * 26); }
+
+      var autoToken = 0;
+      function autoDecorate() {
+        var th = theme();
+        var count = 10 + Math.floor(Math.random() * 3); /* 10~12개 */
+        var primary = shuffleArr((th.stickers || []).filter(function (k) { return !!STICKER_SRC[k]; }));
+        var extras = shuffleArr(GENERAL_KEYS.filter(function (k) { return primary.indexOf(k) < 0 && !!STICKER_SRC[k]; }));
+        var pool = primary.concat(extras).slice(0, count);
+        var slots = autoSlots(pool.length);
+        var token = ++autoToken;
+        state.selectedId = null;
+        state.stickers = [];
+        renderStickerLayer();
+        updateDecoButtons();
+        pool.forEach(function (key, i) {
+          setTimeout(function () {
+            if (token !== autoToken) return;
+            var slot = slots[i % slots.length];
+            var s = {
+              id: stickerSeq++, key: key, src: STICKER_SRC[key],
+              x: slot.x, y: slot.y, size: randomStickerSize(), rot: randomStickerRot()
+            };
+            state.stickers.push(s);
+            renderStickerLayer();
+            var el = stickerEls[s.id];
+            if (el) el.classList.add("sticker-pop");
+            updateDecoButtons();
+            if (i === pool.length - 1) { beep(1046, 90); setTimeout(function () { beep(1318, 130); }, 90); }
+          }, i * 55);
+        });
+      }
+      /* 1탭으로 10~12개 자리를 통째로 새로 섞는다 (자리·회전·크기 모두 바뀜) */
+      function reshuffleStickers() {
+        var n = state.stickers.length;
+        if (!n) return;
+        autoToken++; /* 진행 중인 자동 배치가 있으면 멈춘다 */
+        var slots = null;
+        for (var tries = 0; tries < 8; tries++) {
+          var next = autoSlots(n);
+          var same = next.length === n && state.stickers.every(function (s, i) {
+            return Math.abs(s.x - next[i].x) < 0.02 && Math.abs(s.y - next[i].y) < 0.02;
+          });
+          slots = next;
+          if (!same) break;
+        }
+        state.selectedId = null;
+        state.stickers.forEach(function (s, i) {
+          var slot = slots[i % slots.length];
+          s.x = slot.x; s.y = slot.y;
+          s.size = randomStickerSize();
+          s.rot = randomStickerRot();
+        });
+        renderStickerLayer();
+        Object.keys(stickerEls).forEach(function (id) { stickerEls[id].classList.add("sticker-pop"); });
+        updateDecoButtons();
+        beep(880, 80);
+        setTimeout(function () { beep(1174, 110); }, 90);
+      }
+
       /* 누르면 얼굴 안 가리는 자리에 자동 배치. 끌어서 놓으면 그 자리에. */
-      function placeSticker(emoji, at) {
-        var slot = SLOTS[state.stickers.length % SLOTS.length];
-        var cycle = Math.floor(state.stickers.length / SLOTS.length);
-        var jitter = cycle === 0 ? 0 : 0.035;
+      function freeSlotForManual() {
+        var groups = PHOTO_CORNER_SLOTS.concat([EXTRA_SLOTS]);
+        for (var g = 0; g < groups.length; g++) {
+          for (var i = 0; i < groups[g].length; i++) {
+            var slot = groups[g][i];
+            var used = state.stickers.some(function (s) { return Math.abs(s.x - slot.x) < 0.06 && Math.abs(s.y - slot.y) < 0.02; });
+            if (!used) return slot;
+          }
+        }
+        return EXTRA_SLOTS[Math.floor(Math.random() * EXTRA_SLOTS.length)];
+      }
+      function placeSticker(key, at) {
+        var src = STICKER_SRC[key];
+        if (!src) return;
+        var slot = at || freeSlotForManual();
+        var jitter = at ? 0 : 0.008;
         var s = {
           id: stickerSeq++,
-          emoji: emoji,
-          x: clamp(at ? at.x : slot.x + (Math.random() - 0.5) * jitter * 2, 0.02, 0.98),
-          y: clamp(at ? at.y : slot.y + (Math.random() - 0.5) * jitter * 2, 0.015, 0.985),
+          key: key,
+          src: src,
+          x: clamp(slot.x + (Math.random() - 0.5) * jitter * 2, 0.04, 0.96),
+          y: clamp(slot.y + (Math.random() - 0.5) * jitter * 2, 0.02, 0.975),
           size: 0.17,
-          rot: Math.round((Math.random() - 0.5) * 24)
+          rot: Math.round((Math.random() - 0.5) * 20)
         };
         state.stickers.push(s);
         if (state.stickers.length > 30) state.stickers = state.stickers.slice(-30);
@@ -1351,27 +1724,34 @@
 
       function renderTray() {
         var th = theme();
-        $("tray-label").textContent = th.icon + " " + th.name + " 스티커";
-        var trayStickers = th.stickers.concat(
-          GENERAL_STICKERS.filter(function (e) { return th.stickers.indexOf(e) < 0; })
-        ).slice(0, 24);
+        $("tray-label").textContent = (th.iconKey ? th.name : th.icon + " " + th.name) + " 스티커";
+        var keys = (th.stickers || []).filter(function (k) { return !!STICKER_SRC[k]; });
+        GENERAL_KEYS.forEach(function (k) {
+          if (keys.length < 24 && keys.indexOf(k) < 0 && STICKER_SRC[k]) keys.push(k);
+        });
+        keys = keys.slice(0, 24);
         var tray = $("tray");
         tray.innerHTML = "";
-        trayStickers.forEach(function (emoji, i) {
+        keys.forEach(function (key, i) {
           var btn = document.createElement("button");
           btn.type = "button";
           btn.className = "tray-btn";
-          btn.setAttribute("aria-label", emoji + " 스티커 붙이기");
-          btn.textContent = emoji;
+          btn.setAttribute("data-key", key);
+          btn.setAttribute("aria-label", stickerLabel(key) + " 스티커 붙이기");
+          var img = document.createElement("img");
+          img.src = STICKER_SRC[key];
+          img.alt = "";
+          img.draggable = false;
+          btn.appendChild(img);
           if (i < th.stickers.length) btn.style.backgroundColor = th.button;
-          attachTrayGesture(btn, emoji);
+          attachTrayGesture(btn, key);
           tray.appendChild(btn);
         });
       }
 
       /* 트레이: 탭 = 자동 배치, 끌어서 네컷에 놓으면 그 자리,
          끌다 놓쳐도 자동 배치라 1학년도 실패가 없다. */
-      function attachTrayGesture(btn, emoji) {
+      function attachTrayGesture(btn, key) {
         var suppressClickUntil = 0;
         btn.addEventListener("pointerdown", function (e) {
           e.preventDefault();
@@ -1380,7 +1760,12 @@
           function onMove(ev) {
             if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 10) moved = true;
             if (moved) {
-              ghost.textContent = emoji;
+              if (!ghost.firstChild) {
+                var gi = document.createElement("img");
+                gi.src = STICKER_SRC[key];
+                gi.alt = "";
+                ghost.appendChild(gi);
+              }
               ghost.style.left = ev.clientX + "px";
               ghost.style.top = ev.clientY + "px";
               ghost.hidden = false;
@@ -1391,17 +1776,18 @@
             window.removeEventListener("pointerup", onUp);
             window.removeEventListener("pointercancel", onUp);
             ghost.hidden = true;
+            ghost.innerHTML = "";
             suppressClickUntil = Date.now() + 400;
             var rect = $("strip").getBoundingClientRect();
             if (moved &&
                 ev.clientX >= rect.left && ev.clientX <= rect.right &&
                 ev.clientY >= rect.top && ev.clientY <= rect.bottom) {
-              placeSticker(emoji, {
+              placeSticker(key, {
                 x: (ev.clientX - rect.left) / rect.width,
                 y: (ev.clientY - rect.top) / rect.height
               });
             } else {
-              placeSticker(emoji);
+              placeSticker(key);
             }
           }
           window.addEventListener("pointermove", onMove);
@@ -1411,7 +1797,7 @@
         /* 키보드 Enter 등 포인터 없는 활성화 */
         btn.addEventListener("click", function () {
           if (Date.now() < suppressClickUntil) return;
-          placeSticker(emoji);
+          placeSticker(key);
         });
       }
 
@@ -1474,21 +1860,8 @@
         refreshSticker(s);
       }, { passive: false });
 
-      $("auto-decorate-btn").addEventListener("click", function () {
-        var pool = theme().stickers.slice().sort(function () { return Math.random() - 0.5; });
-        pool.forEach(function (emoji, i) {
-          setTimeout(function () { placeSticker(emoji); }, i * 70);
-        });
-      });
-      $("shuffle-btn").addEventListener("click", function () {
-        var slots = SLOTS.slice().sort(function () { return Math.random() - 0.5; });
-        state.stickers.forEach(function (s, i) {
-          var slot = slots[i % slots.length];
-          s.x = slot.x; s.y = slot.y;
-          s.rot = Math.round((Math.random() - 0.5) * 24);
-          refreshSticker(s);
-        });
-      });
+      $("auto-decorate-btn").addEventListener("click", autoDecorate);
+      $("shuffle-btn").addEventListener("click", reshuffleStickers);
       $("undo-sticker-btn").addEventListener("click", function () {
         state.stickers.pop();
         state.selectedId = null;
